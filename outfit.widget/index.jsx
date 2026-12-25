@@ -10,47 +10,103 @@ const URL =
 export const command = `curl -s --max-time 15 "${URL}"`;
 export const refreshFrequency = 30 * 60 * 1000; // every 30 min, so it is fresh each morning
 
+// Look: warm cream card, dark brown ink. BORDER is a hand-drawn frame, nine-sliced so the
+// corners keep their shape at any card height. Its fill is the card's background color.
+const CREAM = "#FEFAEF";
+const BROWN = "#4B2E1E";
+const BORDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cpath d='M43.6 7.9Q53.6 8.0 63.3 7.6Q73.0 7.3 82.5 6.9Q92.0 6.4 101.6 6.1Q111.2 5.9 120.9 6.0Q130.6 6.1 140.4 6.4Q150.2 6.6 160.0 6.8Q169.7 6.9 179.3 6.9Q188.8 6.9 198.3 6.9Q207.8 6.9 217.3 7.1Q226.8 7.3 236.6 7.6Q246.3 7.9 256.4 8.1Q266.4 8.2 270.1 8.4Q273.9 8.6 277.3 9.5Q280.7 10.3 283.4 12.1Q286.1 13.8 288.1 16.5Q290.0 19.2 291.2 22.5Q292.4 25.8 292.9 29.3Q293.4 32.7 293.5 42.4Q293.6 52.0 293.6 61.8Q293.7 71.5 293.5 81.5Q293.3 91.4 293.0 101.6Q292.6 111.7 292.3 121.8Q291.9 131.8 291.8 141.4Q291.7 151.0 291.9 160.4Q292.1 169.8 292.4 179.2Q292.7 188.6 292.9 198.3Q293.2 208.0 293.2 217.8Q293.3 227.7 293.3 237.4Q293.2 247.2 293.2 256.7Q293.2 266.3 292.9 269.6Q292.5 272.8 291.4 276.2Q290.3 279.5 288.4 282.6Q286.4 285.8 283.6 288.2Q280.8 290.6 277.3 291.9Q273.8 293.2 270.1 293.4Q266.3 293.5 256.4 293.3Q246.4 293.0 236.7 292.9Q227.0 292.9 217.5 292.9Q208.0 293.0 198.4 292.9Q188.8 292.8 179.1 292.6Q169.4 292.3 159.6 292.1Q149.8 291.9 140.0 292.0Q130.3 292.1 120.7 292.5Q111.2 292.9 101.7 293.3Q92.2 293.8 82.7 293.9Q73.2 294.0 63.4 293.8Q53.7 293.6 43.6 293.5Q33.6 293.3 29.9 292.8Q26.1 292.3 22.7 291.1Q19.3 289.9 16.6 287.7Q13.9 285.5 11.9 282.5Q10.0 279.5 8.8 276.0Q7.6 272.6 7.1 269.2Q6.6 265.8 6.5 256.4Q6.4 247.0 6.4 237.7Q6.3 228.3 6.5 218.8Q6.7 209.2 7.0 199.4Q7.4 189.5 7.7 179.7Q8.1 169.8 8.2 160.1Q8.3 150.4 8.1 140.8Q7.9 131.2 7.6 121.4Q7.3 111.6 7.1 101.5Q6.8 91.4 6.8 81.2Q6.7 71.0 6.7 61.1Q6.8 51.2 6.8 41.7Q6.8 32.2 7.1 29.2Q7.5 26.2 8.6 23.2Q9.7 20.3 11.6 17.6Q13.6 14.9 16.4 12.8Q19.2 10.7 22.7 9.5Q26.2 8.4 29.9 8.1Q33.7 7.9 43.6 7.9Z' fill='%23FEFAEF' stroke='%234B2E1E' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M41.8 7.0Q51.7 6.5 61.6 6.5Q71.5 6.4 81.2 6.8Q90.9 7.3 100.4 7.9Q109.9 8.5 119.4 8.8Q128.9 9.1 138.6 9.0Q148.4 9.0 158.5 8.7Q168.6 8.5 179.0 8.5Q189.3 8.4 199.6 8.6Q209.9 8.7 219.9 8.7Q229.9 8.7 239.6 8.3Q249.3 7.9 258.9 7.3Q268.5 6.7 271.6 6.9Q274.6 7.1 277.6 8.5Q280.6 10.0 283.2 12.5Q285.7 14.9 287.5 17.8Q289.3 20.6 290.1 23.5Q290.9 26.4 290.8 29.4Q290.7 32.4 290.5 42.3Q290.3 52.2 290.4 62.3Q290.5 72.4 290.9 82.3Q291.4 92.2 291.8 101.7Q292.2 111.1 292.4 120.3Q292.6 129.5 292.6 139.0Q292.6 148.4 292.5 158.3Q292.4 168.3 292.4 178.5Q292.5 188.8 292.7 198.9Q292.9 209.1 293.1 218.9Q293.3 228.8 293.2 238.6Q293.1 248.3 292.8 258.3Q292.4 268.4 291.4 271.9Q290.5 275.4 288.9 278.5Q287.3 281.6 285.4 283.8Q283.4 286.0 281.2 287.3Q279.0 288.6 276.4 289.3Q273.9 290.0 271.0 290.4Q268.0 290.7 258.2 291.0Q248.3 291.3 238.4 291.5Q228.5 291.7 218.8 291.7Q209.1 291.6 199.6 291.5Q190.1 291.5 180.6 291.7Q171.1 291.9 161.4 292.4Q151.6 292.9 141.5 293.3Q131.4 293.7 121.0 293.6Q110.7 293.5 100.4 292.9Q90.1 292.4 80.1 291.9Q70.1 291.4 60.4 291.2Q50.7 291.1 41.1 291.2Q31.5 291.4 28.4 291.1Q25.4 290.7 22.4 289.4Q19.4 288.1 16.8 286.0Q14.3 283.9 12.5 281.7Q10.7 279.4 9.9 277.0Q9.1 274.7 9.2 272.1Q9.3 269.5 9.5 259.7Q9.7 250.0 9.6 239.8Q9.5 229.5 9.1 219.2Q8.6 208.9 8.2 198.9Q7.8 188.9 7.6 179.2Q7.4 169.4 7.4 159.6Q7.4 149.7 7.5 139.6Q7.6 129.5 7.6 119.4Q7.5 109.3 7.3 99.5Q7.1 89.8 6.9 80.5Q6.7 71.2 6.8 62.0Q6.9 52.7 7.2 43.1Q7.6 33.5 8.6 30.2Q9.5 26.8 11.1 23.6Q12.7 20.3 14.6 17.7Q16.6 15.1 18.8 13.3Q21.0 11.4 23.6 10.2Q26.1 8.9 29.0 8.2Q32.0 7.4 41.8 7.0Z' fill='none' stroke='%234B2E1E' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E";
+
 export const className = `
   top: 24px;
   left: 24px;
   width: 300px;
-  padding: 18px 20px;
-  border-radius: 20px;
-  background: rgba(20, 24, 34, 0.55);
-  -webkit-backdrop-filter: blur(24px);
-  color: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-  .city { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
-  .now { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 2px; }
-  .temp { font-size: 52px; font-weight: 200; line-height: 1; }
-  .icon { font-size: 44px; }
-  .hl { font-size: 13px; opacity: .75; margin-bottom: 12px; }
-  .rule { height: 1px; background: rgba(255,255,255,.18); margin: 4px 0 10px; }
-  .title { font-size: 12px; font-weight: 600; opacity: .65; margin-bottom: 6px; }
-  .item { font-size: 14px; line-height: 1.5; }
-  .list { margin: 2px 0 6px; padding-left: 18px; font-size: 13px; opacity: .85; }
-  .period { margin-bottom: 8px; }
-  .phead { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600;
-           letter-spacing: .06em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
-  .when { font-weight: 400; opacity: .8; text-transform: none; letter-spacing: 0; }
-  .foot { font-size: 10px; opacity: .45; margin-top: 12px; }
-  .gear { position: absolute; top: 12px; right: 14px; font-size: 14px; cursor: pointer; opacity: .6; }
-  .gear:hover { opacity: 1; }
-  .simpill { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .06em;
-             background: #e5484d; color: #fff; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
-  .opts { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.18); }
+  box-sizing: border-box;
+  padding: 24px 22px 20px;
+  border: 0 solid transparent;
+  border-image: url("${BORDER}") 44 fill / 44px stretch;
+  color: ${BROWN};
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  .city { font-size: 13px; font-weight: 500; color: #7A5A45; }
+  .now { display: flex; align-items: center; justify-content: space-between; margin: 4px 0; }
+  .temp { font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+  .hl { font-size: 13px; color: #7A5A45; }
+  .title { font-size: 21px; font-weight: 700; margin: 16px 0 8px; }
+  .clothes { display: flex; gap: 6px; margin: 0 -4px 10px; }
+  .slot { display: flex; gap: 4px; font-size: 14px; line-height: 1.35; margin: 4px 0; }
+  .slot > b { width: 46px; flex: none; font-weight: 700; }
+  .later { background: #F3E6D0; border-radius: 14px; padding: 10px 12px; margin-top: 12px; font-size: 13px; line-height: 1.4; }
+  .tip { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; margin-top: 10px; }
+  .foot { font-size: 11px; color: #7A5A45; margin-top: 12px; }
+  .art { display: block; flex: none; }
+  .gear { position: absolute; top: 20px; right: 22px; font-size: 16px; line-height: 1; cursor: pointer; color: #7A5A45; }
+  .gear:hover { color: ${BROWN}; }
+  .simpill { display: inline-block; font-size: 11px; font-weight: 600; background: ${BROWN}; color: ${CREAM};
+             padding: 2px 9px; border-radius: 999px; margin-bottom: 6px; }
+  .opts { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed #C9AE92; accent-color: ${BROWN}; }
   .row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 6px 0; }
-  .row > span:first-child { width: 64px; opacity: .75; }
-  .row input[type=range] { flex: 1; }
-  .row select { flex: 1; font-size: 12px; }
-  .val { width: 48px; text-align: right; opacity: .85; font-variant-numeric: tabular-nums; }
+  .row > span:first-child { width: 64px; color: #7A5A45; }
+  .row input[type=range] { flex: 1; min-width: 0; }
+  .row select { flex: 1; font: inherit; color: ${BROWN}; }
+  .val { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
 `;
 
-const icon = (c) =>
-  c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" :
-  c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "❄️" : c <= 82 ? "🌧️" :
-  c <= 86 ? "🌨️" : "⛈️";
+// ───────────── Drawings: [filled shapes, pen lines, fill color] on a 100×100 grid ─────────────
+const ART = {
+  tee: ["M30 14L8 28L16 46L26 41L26 90L74 90L74 41L84 46L92 28L70 14C64 24 36 24 30 14Z", "M26 41L26 35M74 41L74 35", "#D98B5F"],
+  longsleeve: ["M32 14L16 24L6 78L19 81L27 48L27 90L73 90L73 48L81 81L94 78L84 24L68 14C62 23 38 23 32 14Z", "M8 70L21 73M92 70L79 73", "#D98B5F"],
+  hoodie: ["M34 16C34 2 66 2 66 16L80 22L94 76L82 80L74 50L74 90L26 90L26 50L18 80L6 76L20 22Z", "M34 16C36 30 64 30 66 16M44 27L44 42M56 27L56 42M33 78L40 62L60 62L67 78", "#93A585"],
+  quarterzip: ["M38 8L62 8L65 18L81 24L94 77L81 80L74 50L74 90L26 90L26 50L19 80L6 77L19 24L35 18Z", "M35 18C42 24 58 24 65 18M50 10L50 42M26 82L74 82", "#93A585"],
+  flannel: ["M34 14L18 22L6 76L19 80L26 50L26 90L74 90L74 50L81 80L94 76L82 22L66 14L50 26Z", "M50 26L50 90M38 20L38 90M62 20L62 90M26 44L74 44M26 62L74 62M26 78L74 78", "#C4694F"],
+  puffer: ["M36 10L64 10L66 17L82 23L94 74L80 79L75 56L75 90L25 90L25 56L20 79L6 74L18 23L34 17Z", "M50 12L50 90M26 34L74 34M25 48L75 48M25 62L75 62M25 76L75 76M14 42L22 45M10 58L20 61M86 42L78 45M90 58L80 61", "#E3B262"],
+  windbreaker: ["M36 10L64 10L66 17L82 23L94 74L80 79L75 56L75 90L25 90L25 56L20 79L6 74L18 23L34 17Z", "M50 12L50 90M24 42L50 52L76 42M32 70L41 77M68 70L59 77", "#8FAEB5"],
+  shorts: ["M24 18L76 18L86 78L55 78L50 44L45 78L14 78Z", "M23 28L77 28M50 28L50 44", "#C9AE92"],
+  hat: ["M18 64C18 18 82 18 82 64ZM12 64L88 64L88 82L12 82ZM42 18A8 8 0 1 0 58 18A8 8 0 1 0 42 18Z", "M30 65L30 81M44 65L44 81M58 65L58 81M72 65L72 81", "#C4694F"],
+  umbrella: ["M6 50C10 12 90 12 94 50C86 42 74 42 66 50C60 42 40 42 34 50C26 42 14 42 6 50Z", "M50 45L50 82C50 92 36 92 36 82", "#C4694F"],
+  raincoat: ["M34 16C34 2 66 2 66 16L80 22L94 72L82 76L74 50L78 94L22 94L26 50L18 76L6 72L20 22Z", "M34 16C36 30 64 30 66 16M50 27L50 94M32 68L42 68M58 68L68 68", "#E3B262"],
+  sunglasses: ["M8 40L44 40C44 66 12 66 8 40ZM56 40L92 40C88 66 56 66 56 40Z", "M44 44C48 39 52 39 56 44M8 41L3 36M92 41L97 36", "#C9AE92"],
+  sun: ["M30 50A20 20 0 1 0 70 50A20 20 0 1 0 30 50Z", "M50 10L50 20M50 80L50 90M10 50L20 50M80 50L90 50M22 22L29 29M71 71L78 78M22 78L29 71M71 29L78 22", "#E3B262"],
+  cloud: ["M26 72A17 17 0 0 1 28 38A23 23 0 0 1 72 36A18 18 0 0 1 76 72Z", "", "#EADBC6"],
+  partly: ["M44 34A17 17 0 1 1 78 34A17 17 0 1 1 44 34ZM22 80A15 15 0 0 1 24 50A20 20 0 0 1 62 48A16 16 0 0 1 66 80Z", "M61 4L61 10M86 34L92 34M80 14L85 9", "#E3B262"],
+  fog: ["M26 56A15 15 0 0 1 28 26A21 21 0 0 1 70 24A16 16 0 0 1 74 56Z", "M16 68L76 68M28 80L88 80M20 92L64 92", "#EADBC6"],
+  rain: ["M26 60A15 15 0 0 1 28 30A21 21 0 0 1 70 28A16 16 0 0 1 74 60Z", "M34 70L29 84M52 70L47 84M70 70L65 84", "#A9C0C4"],
+  snow: ["M26 60A15 15 0 0 1 28 30A21 21 0 0 1 70 28A16 16 0 0 1 74 60Z", "M32 71L32 81M27 76L37 76M50 79L50 89M45 84L55 84M68 71L68 81M63 76L73 76", "#EADBC6"],
+  storm: ["M26 60A15 15 0 0 1 28 30A21 21 0 0 1 70 28A16 16 0 0 1 74 60Z", "M54 62L42 78L56 78L46 94", "#B9A99B"],
+};
+
+// The filter nudges every line a little so shapes look drawn by hand. Optional items are dashed outlines.
+const Art = ({ name, size, optional }) => {
+  const [shape, lines, fill] = ART[name];
+  const id = `wobble-${name}-${size}`;
+  return (
+    <svg className="art" width={size} height={size} viewBox="-3 -3 106 106" aria-hidden="true">
+      <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" />
+        <feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <g filter={`url(#${id})`} stroke={BROWN} strokeWidth={size < 40 ? 5 : 3.5} strokeLinecap="round" strokeLinejoin="round">
+        <path d={shape} fill={optional ? "none" : fill} strokeDasharray={optional ? "6 7" : undefined} />
+        <path d={lines} fill="none" />
+      </g>
+    </svg>
+  );
+};
+
+const sky = (c) =>
+  c === 0 ? "sun" : c <= 2 ? "partly" : c === 3 ? "cloud" : c <= 48 ? "fog" :
+  c <= 67 ? "rain" : c <= 77 ? "snow" : c <= 82 ? "rain" : c <= 86 ? "snow" : "storm";
+
+// Drawings for one slot, named after the first item on its line
+const clothes = (v) =>
+  v === "Tee & shorts" ? ["tee", "shorts"] :
+  [{ tee: "tee", long: "longsleeve", hoodie: "hoodie", quarter: "quarterzip", flannel: "flannel",
+     puffer: "puffer", windbreaker: "windbreaker", hat: "hat" }[v.split(/[ ,]/)[0].toLowerCase()]].filter(Boolean);
+
+const tipArt = (s) =>
+  /umbrella/.test(s) ? "umbrella" : /Rain jacket/.test(s) ? "raincoat" : /Sunglasses/.test(s) ? "sunglasses" : "windbreaker";
+
+// Headings and tips start with an emoji in the shared outfit logic; this widget draws its own art instead
+const plain = (s) => s.replace(/^[^A-Za-z]+/, "");
 
 // Layer model — every item belongs to exactly ONE slot, one item per slot:
 //   Base:  tee, long sleeve
@@ -253,7 +309,7 @@ const Options = ({ sim, dispatch }) => (
 );
 
 export const render = ({ output, error, menu, sim }, dispatch) => {
-  const gear = <div className="gear" onClick={() => dispatch({ type: "MENU" })}>{menu ? "✕" : "⚙️"}</div>;
+  const gear = <div className="gear" onClick={() => dispatch({ type: "MENU" })}>{menu ? "✕" : "⚙\uFE0E"}</div>;
   const panel = menu && <Options sim={sim} dispatch={dispatch} />;
 
   let data;
@@ -272,39 +328,37 @@ export const render = ({ output, error, menu, sim }, dispatch) => {
   return (
     <div>
       {gear}
-      {sim.on && <div className="simpill">SIMULATED · {sim.time}</div>}
+      {sim.on && <div className="simpill">Simulated · {sim.time}</div>}
       <div className="city">Charlottesville · UVA</div>
       <div className="now">
         <div className="temp">{Math.round(c.temperature_2m)}°</div>
-        <div className="icon">{icon(c.weather_code)}</div>
+        <Art name={sky(c.weather_code)} size={72} />
       </div>
       <div className="hl">
         H {Math.round(d.temperature_2m_max[0])}° · L {Math.round(d.temperature_2m_min[0])}° · feels {Math.round(c.apparent_temperature)}° · UV {Math.round(d.uv_index_max[0])}
       </div>
-      <div className="rule" />
-      <div className="title">WHAT TO WEAR</div>
       {(() => {
         const { now, later, tips } = advise(data, hour);
         const o = now.outfit;
+        const slots = SLOTS.filter(([k]) => o[k]);
+        const art = slots.flatMap(([k]) => clothes(o[k]).map((name) => ({ name, optional: o[k].includes("(optional)") })));
         return (
           <div>
-            <div className="period">
-              <div className="item"><b>{o.t}</b></div>
-              <ul className="list">
-                {SLOTS.filter(([k]) => o[k]).map(([k, label]) => (
-                  // With no outer layer, the mid layer IS the outer layer
-                  <li key={k}><b>{k === "mid" && !o.outer ? "Outer" : label}:</b> {o[k]}</li>
-                ))}
-              </ul>
+            <div className="title">{plain(o.t)}</div>
+            <div className="clothes">
+              {art.map((a) => <Art key={a.name} {...a} size={art.length > 3 ? 60 : 76} />)}
             </div>
+            {slots.map(([k, label]) => (
+              // With no outer layer, the mid layer IS the outer layer
+              <div className="slot" key={k}><b>{k === "mid" && !o.outer ? "Outer" : label}</b><span>{o[k]}</span></div>
+            ))}
             {later && (
-              <div className="period">
-                <div className="item"><b>{later.head}</b></div>
-                <ul className="list">{later.lines.map(([k, v], j) => <li key={j}><b>{k}:</b> {v}</li>)}</ul>
+              <div className="later">
+                <b>{plain(later.head)}</b>
+                {later.lines.map(([k, v], j) => <div key={j}>{k}: {v}</div>)}
               </div>
             )}
-            {tips.length > 0 && <div className="rule" />}
-            {tips.map((s, i) => <div className="item" key={i}>{s}</div>)}
+            {tips.map((s, i) => <div className="tip" key={i}><Art name={tipArt(s)} size={30} /><span>{plain(s)}</span></div>)}
           </div>
         );
       })()}
