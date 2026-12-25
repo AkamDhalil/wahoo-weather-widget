@@ -34,7 +34,7 @@ export const className = `
   .bigsun { margin: -6px -5px; }
   .note { margin-top: 6px; font-size: 13px; line-height: 1.2; }
   .peg { width: 6px; height: 14px; box-sizing: border-box; border-radius: 2px; background: #E3B262; border: 1.3px solid ${BROWN}; }
-  .label { top: 97px; width: 80px; text-align: center; font-size: 11px; line-height: 1.1; white-space: nowrap; color: #7A5A45; }
+  .label { width: 80px; text-align: center; font-size: 11px; line-height: 1.1; white-space: nowrap; color: #7A5A45; }
   .day { left: 22px; right: 22px; top: 129px; display: flex; align-items: center; gap: 7px; }
   .day svg { display: block; flex: none; }
   .bar { flex: 1; height: 9px; box-sizing: border-box; border: 1.5px solid ${BROWN}; border-radius: 9px; overflow: hidden; }
@@ -282,6 +282,9 @@ const LABELS = { tee: "Tee", longsleeve: "Long sleeve", hoodie: "Hoodie", quarte
 // Where the peg grabs each drawing: its top edge on the 100×100 grid
 const TOP = { tee: 21, longsleeve: 21, hoodie: 5, quarterzip: 8, flannel: 26, puffer: 10, windbreaker: 10, shorts: 18, hat: 10, sunscreen: 8 };
 
+// ...and where it ends, so its label can sit right underneath
+const BOTTOM = { tee: 90, longsleeve: 90, hoodie: 90, quarterzip: 90, flannel: 90, puffer: 90, windbreaker: 90, shorts: 78, hat: 82, sunscreen: 92 };
+
 const first = (v) => v.split(/, | or | & /)[0].toLowerCase();
 const and = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} & ${a[a.length - 1]}`);
 
@@ -341,8 +344,10 @@ const hang = (items) => {
     used += share(it);
     const t = (x - x0) / (x1 - x0);
     const size = it.name === "sunscreen" ? full * 0.58 : full;
-    return { ...it, x, y: y + 4 * t * (1 - t) * sag, size, tilt: [-4, 3, -2, 4, -3][i % 5],
-      grab: ((TOP[it.name] + 3) * size) / 106, label: it.name === "sunscreen" && n > 3 ? "SPF" : LABELS[it.name] };
+    const lineY = y + 4 * t * (1 - t) * sag;
+    const grab = ((TOP[it.name] + 3) * size) / 106;
+    return { ...it, x, y: lineY, size, tilt: [-4, 3, -2, 4, -3][i % 5], grab,
+      labelY: lineY - 3 - grab + ((BOTTOM[it.name] + 3) * size) / 106 + 5, label: it.name === "sunscreen" && n > 3 ? "SPF" : LABELS[it.name] };
   });
 };
 
@@ -464,7 +469,7 @@ const Card = ({ data, hour }) => {
         <Art name={it.name} size={it.size} optional={it.optional} />
       </div>,
       <div key={`${it.name}-peg`} className="peg" style={{ left: it.x - 3, top: it.y - 8 }} />,
-      <div key={`${it.name}-label`} className="label" style={{ left: it.x - 40 }}>{it.label}</div>,
+      <div key={`${it.name}-label`} className="label" style={{ left: it.x - 40, top: it.labelY }}>{it.label}</div>,
     ]),
     <div key="day" className={`day${tall}`}>
       <svg width="26" height="26" viewBox="0 0 100 100" stroke={BROWN} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

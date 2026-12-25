@@ -138,6 +138,9 @@ const LABELS = { tee: "Tee", longsleeve: "Long sleeve", hoodie: "Hoodie", quarte
 // Where the peg grabs each drawing: its top edge on the 100×100 grid
 const TOP = { tee: 21, longsleeve: 21, hoodie: 5, quarterzip: 8, flannel: 26, puffer: 10, windbreaker: 10, shorts: 18, hat: 10, sunscreen: 8 };
 
+// ...and where it ends, so its label can sit right underneath
+const BOTTOM = { tee: 90, longsleeve: 90, hoodie: 90, quarterzip: 90, flannel: 90, puffer: 90, windbreaker: 90, shorts: 78, hat: 82, sunscreen: 92 };
+
 const first = (v) => v.split(/, | or | & /)[0].toLowerCase();
 const and = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} & ${a[a.length - 1]}`);
 
@@ -197,8 +200,10 @@ const hang = (items) => {
     used += share(it);
     const t = (x - x0) / (x1 - x0);
     const size = it.name === "sunscreen" ? full * 0.58 : full;
-    return { ...it, x, y: y + 4 * t * (1 - t) * sag, size, tilt: [-4, 3, -2, 4, -3][i % 5],
-      grab: ((TOP[it.name] + 3) * size) / 106, label: it.name === "sunscreen" && n > 3 ? "SPF" : LABELS[it.name] };
+    const lineY = y + 4 * t * (1 - t) * sag;
+    const grab = ((TOP[it.name] + 3) * size) / 106;
+    return { ...it, x, y: lineY, size, tilt: [-4, 3, -2, 4, -3][i % 5], grab,
+      labelY: lineY - 3 - grab + ((BOTTOM[it.name] + 3) * size) / 106 + 5, label: it.name === "sunscreen" && n > 3 ? "SPF" : LABELS[it.name] };
   });
 };
 
@@ -480,7 +485,7 @@ const drawCard = async (s, simulated) => {
     peg.addRoundedRect(new Rect(it.x - 2.4, it.y - 7.4, 4.8, 12.8), 1.5, 1.5);
     g.addPath(peg); g.setFillColor(new Color(GOLD)); g.fillPath();
     g.addPath(peg); g.setStrokeColor(new Color(BROWN)); g.setLineWidth(1.3); g.strokePath();
-    text(it.label, it.x - 40, 96, 80, 11, { color: SOFT, align: "Center" });
+    text(it.label, it.x - 40, it.labelY - 1, 80, 11, { color: SOFT, align: "Center" });
   }
 
   // Sunrise → moon, filling up from 7am to midnight. Big outfit changes need two lines underneath.
