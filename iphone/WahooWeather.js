@@ -1,12 +1,12 @@
 // Wahoo Weather — what to wear today in Charlottesville (UVA).
-// Scriptable script for a MEDIUM or LARGE iPhone home-screen widget. Data: Open-Meteo (no key).
+// Scriptable script for a SMALL, MEDIUM or LARGE iPhone home-screen widget. Data: Open-Meteo (no key).
 //
 // SETUP
 //   1. Install "Scriptable" (free) from the App Store.
 //   2. Put this file in iCloud Drive › Scriptable (on a Mac: Finder › iCloud Drive › Scriptable).
 //      No iCloud? Tap + in Scriptable, paste all of this in, and name it WahooWeather.
 //   3. Open Scriptable on the phone, tap WahooWeather to preview (and to try the simulator).
-//   4. Home screen: long-press › + › Scriptable › Medium or Large › Add. Long-press the widget ›
+//   4. Home screen: long-press › + › Scriptable › any size › Add. Long-press the widget ›
 //      Edit Widget › Script: WahooWeather.
 //
 // CUSTOM ART (all optional — anything missing uses the built-in drawings)
@@ -189,9 +189,10 @@ const summarize = (data, hour) => {
 // Clothesline from x=178 to x=374, sagging 10px. Wider labels get more of the line.
 const LINE = { x0: 178, x1: 374, y: 24, sag: 10, sizes: [80, 80, 64, 52, 46] };
 const BIG_LINE = { x0: 22, x1: 366, y: 166, sag: 13, sizes: [104, 104, 98, 82, 70] };
-const hang = (items, { x0, x1, y, sag, sizes } = LINE) => {
+const SMALL_LINE = { x0: 15, x1: 169, y: 80, sag: 8, sizes: [74, 70, 56, 44, 37], even: true }; // no labels to make room for
+const hang = (items, { x0, x1, y, sag, sizes, even } = LINE) => {
   const n = items.length;
-  const share = ({ name }) => n < 4 ? 1 : name === "sunscreen" ? 0.7 : name === "windbreaker" ? 1.45 :
+  const share = ({ name }) => n < 4 ? 1 : even ? (name === "sunscreen" ? 0.7 : 1) : name === "sunscreen" ? 0.7 : name === "windbreaker" ? 1.45 :
     name === "tee" && items.some((i) => i.name === "windbreaker") ? 0.8 : 1;
   const step = (x1 - x0 - 8) / items.reduce((a, i) => a + share(i), 0);
   const full = sizes[n - 1];
@@ -474,7 +475,7 @@ const makePen = (width, height) => {
       peg.addRoundedRect(new Rect(it.x - 2.4, it.y - 7.4, 4.8, 12.8), 1.5, 1.5);
       g.addPath(peg); g.setFillColor(new Color(GOLD)); g.fillPath();
       g.addPath(peg); g.setStrokeColor(new Color(BROWN)); g.setLineWidth(1.3); g.strokePath();
-      text(it.label, it.x - 48, it.labelY - 1, 96, labelSize, { color: SOFT, align: "Center" });
+      if (labelSize) text(it.label, it.x - 48, it.labelY - 1, 96, labelSize, { color: SOFT, align: "Center" });
     }
   };
 
@@ -507,6 +508,22 @@ const makePen = (width, height) => {
   };
 
   return { g, text, picture, clothesline, dayBar };
+};
+
+// Small keeps only what you need at a glance
+const drawSmall = async (s, simulated) => {
+  const { g, text, picture, clothesline } = makePen(184, 184);
+  if (!s) {
+    text("Couldn't load", 20, 74, 144, 14, { align: "Center" });
+    text("the weather.", 20, 92, 144, 14, { align: "Center" });
+    return g.getImage();
+  }
+  text(`${s.temp}°`, 20, 14, 110, 40, { weight: "heavy" });
+  await picture(s.sky, s.sky === "sun" ? { x: 116, y: 12, size: 52 } : { x: 121, y: 17, size: 42 });
+  await clothesline(s.items, SMALL_LINE);
+  text(s.note, 12, 146, 160, 13.5, { align: "Center" });
+  if (simulated) text("Simulated", 42, 163, 100, 8, { color: SOFT, align: "Center" });
+  return g.getImage();
 };
 
 const drawMedium = async (s, simulated) => {
@@ -566,7 +583,8 @@ const makeWidget = async (live, hour, size, simulated) => {
   const w = new ListWidget();
   w.backgroundColor = new Color(CREAM);
   w.setPadding(0, 0, 0, 0);
-  const img = w.addImage(await (size === "large" ? drawLarge : drawMedium)(live && summarize(live.data, hour), simulated, live && live.data, hour));
+  const draw = { small: drawSmall, large: drawLarge }[size] || drawMedium;
+  const img = w.addImage(await draw(live && summarize(live.data, hour), simulated, live && live.data, hour));
   img.applyFittingContentMode();
   img.centerAlignImage();
   return w;
@@ -580,16 +598,15 @@ if (config.runsInWidget) {
   Script.setWidget(widget);
 } else {
   // Inside the app: choose a size, then live weather or a simulated scenario to preview
-  const size = await pick("Widget size", ["Medium", "Large"]);
+  const size = await pick("Widget size", ["Small", "Medium", "Large"]);
   const choice = size && (await pick("Wahoo Weather", ["Live weather", ...Object.keys(PRESETS)]));
-  const large = size === "Large";
-  if (choice === "Live weather") widget = await makeWidget(await loadLive(), new Date().getHours(), large && "large");
+  if (choice === "Live weather") widget = await makeWidget(await loadLive(), new Date().getHours(), size.toLowerCase());
   else if (choice) {
     const p = PRESETS[choice];
     const t = (await pick("Time of day", [`${p.time} (preset)`, "Morning", "Afternoon", "Evening"])) || `${p.time} (preset)`;
     const time = t.endsWith("(preset)") ? p.time : t;
-    widget = await makeWidget({ data: buildSim({ ...p, time }) }, SIM_HOURS[time], large && "large", true);
+    widget = await makeWidget({ data: buildSim({ ...p, time }) }, SIM_HOURS[time], size.toLowerCase(), true);
   }
-  if (widget) await (large ? widget.presentLarge() : widget.presentMedium());
+  if (widget) await widget[`present${size}`]();
 }
 Script.complete();
