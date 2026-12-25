@@ -17,31 +17,41 @@ const BROWN = "#4B2E1E";
 export const className = `
   top: 24px;
   left: 24px;
-  width: 300px;
+  width: 388px;
   box-sizing: border-box;
-  padding: 24px 22px 20px;
   isolation: isolate;
   color: ${BROWN};
   font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
   -webkit-font-smoothing: antialiased;
-  .city { font-size: 13px; font-weight: 500; color: #7A5A45; }
-  .now { display: flex; align-items: center; justify-content: space-between; margin: 4px 0; }
-  .temp { font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
-  .hl { font-size: 13px; color: #7A5A45; }
-  .title { font-size: 21px; font-weight: 700; margin: 16px 0 8px; }
-  .clothes { display: flex; gap: 6px; margin: 0 -4px 10px; }
-  .slot { display: flex; gap: 4px; font-size: 14px; line-height: 1.35; margin: 4px 0; }
-  .slot > b { width: 46px; flex: none; font-weight: 700; }
-  .later { background: #F3E6D0; border-radius: 14px; padding: 10px 12px; margin-top: 12px; font-size: 13px; line-height: 1.4; }
-  .tip { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; margin-top: 10px; }
-  .foot { font-size: 11px; color: #7A5A45; margin-top: 12px; }
+  .card { position: relative; height: 184px; }
+  .card > * { position: absolute; }
+  .line { left: 0; top: 0; }
+  .main { left: 24px; top: 22px; white-space: nowrap; }
+  .title { font-size: 15px; line-height: 1.17; }
+  .now { display: flex; align-items: center; gap: 8px; }
+  .temp { font-size: 42px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+  .bigsun { margin: -6px -5px; }
+  .note { margin-top: 6px; font-size: 13px; line-height: 1.2; }
+  .peg { width: 6px; height: 14px; box-sizing: border-box; border-radius: 2px; background: #E3B262; border: 1.3px solid ${BROWN}; }
+  .label { top: 97px; width: 80px; text-align: center; font-size: 11px; line-height: 1.1; white-space: nowrap; color: #7A5A45; }
+  .day { left: 22px; right: 22px; top: 129px; display: flex; align-items: center; gap: 7px; }
+  .day svg { display: block; flex: none; }
+  .bar { flex: 1; height: 9px; box-sizing: border-box; border: 1.5px solid ${BROWN}; border-radius: 9px; overflow: hidden; }
+  .bar > div { height: 100%; background: ${BROWN}; }
+  .foot { left: 56px; right: 52px; top: 153px; display: flex; justify-content: space-between; font-size: 12px; line-height: 1.2; white-space: nowrap; color: #7A5A45; }
+  .day.tall { top: 121px; }
+  .foot.tall { top: 146px; font-size: 11px; line-height: 1.15; }
+  .foot.tall > :last-child { width: 205px; white-space: normal; text-align: right; text-wrap: balance; }
+  .strong { color: ${BROWN}; font-weight: 700; }
+  .error { left: 24px; top: 82px; font-size: 15px; }
   .frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
   .art { display: block; flex: none; }
-  .gear { position: absolute; top: 20px; right: 22px; font-size: 16px; line-height: 1; cursor: pointer; color: #7A5A45; }
+  .gear { right: 25px; top: 151px; font-size: 14px; line-height: 1; cursor: pointer; color: #7A5A45; opacity: 0; transition: opacity .15s; }
+  &:hover .gear, .gear.on { opacity: 1; }
   .gear:hover { color: ${BROWN}; }
-  .simpill { display: inline-block; font-size: 11px; font-weight: 600; background: ${BROWN}; color: ${CREAM};
-             padding: 2px 9px; border-radius: 999px; margin-bottom: 6px; }
-  .opts { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed #C9AE92; accent-color: ${BROWN}; }
+  .simpill { left: 24px; top: 1px; font-size: 10px; line-height: 1.2; background: ${BROWN}; color: ${CREAM}; padding: 2px 8px; border-radius: 999px; }
+  .opts { margin: 0 24px; padding: 8px 0 20px; border-top: 1.5px dashed #C9AE92; accent-color: ${BROWN}; }
   .row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 6px 0; }
   .row > span:first-child { width: 64px; color: #7A5A45; }
   .row input[type=range] { flex: 1; min-width: 0; }
@@ -122,9 +132,7 @@ const ART = {
   windbreaker: ["M36 10L64 10L66 17L82 23L94 74L80 79L75 56L75 90L25 90L25 56L20 79L6 74L18 23L34 17Z", "M50 12L50 90M24 42L50 52L76 42M32 70L41 77M68 70L59 77", "#8FAEB5"],
   shorts: ["M24 18L76 18L86 78L55 78L50 44L45 78L14 78Z", "M23 28L77 28M50 28L50 44", "#C9AE92"],
   hat: ["M18 64C18 18 82 18 82 64ZM12 64L88 64L88 82L12 82ZM42 18A8 8 0 1 0 58 18A8 8 0 1 0 42 18Z", "M30 65L30 81M44 65L44 81M58 65L58 81M72 65L72 81", "#C4694F"],
-  umbrella: ["M6 50C10 12 90 12 94 50C86 42 74 42 66 50C60 42 40 42 34 50C26 42 14 42 6 50Z", "M50 45L50 82C50 92 36 92 36 82", "#C4694F"],
-  raincoat: ["M34 16C34 2 66 2 66 16L80 22L94 72L82 76L74 50L78 94L22 94L26 50L18 76L6 72L20 22Z", "M34 16C36 30 64 30 66 16M50 27L50 94M32 68L42 68M58 68L68 68", "#E3B262"],
-  sunglasses: ["M8 40L44 40C44 66 12 66 8 40ZM56 40L92 40C88 66 56 66 56 40Z", "M44 44C48 39 52 39 56 44M8 41L3 36M92 41L97 36", "#C9AE92"],
+  sunscreen: ["M38 8L62 8L62 24L70 32L70 92L30 92L30 32L38 24Z", "M38 24L62 24M30 46L70 46M30 78L70 78M50 54L50 57M50 67L50 70M42 62L45 62M55 62L58 62", "#F0C24B"],
   sun: ["M30 50A20 20 0 1 0 70 50A20 20 0 1 0 30 50Z", "M50 10L50 20M50 80L50 90M10 50L20 50M80 50L90 50M22 22L29 29M71 71L78 78M22 78L29 71M71 29L78 22", "#E3B262"],
   cloud: ["M26 72A17 17 0 0 1 28 38A23 23 0 0 1 72 36A18 18 0 0 1 76 72Z", "", "#EADBC6"],
   partly: ["M44 34A17 17 0 1 1 78 34A17 17 0 1 1 44 34ZM22 80A15 15 0 0 1 24 50A20 20 0 0 1 62 48A16 16 0 0 1 66 80Z", "M61 4L61 10M86 34L92 34M80 14L85 9", "#E3B262"],
@@ -161,9 +169,6 @@ const clothes = (v) =>
   v === "Tee & shorts" ? ["tee", "shorts"] :
   [{ tee: "tee", long: "longsleeve", hoodie: "hoodie", quarter: "quarterzip", flannel: "flannel",
      puffer: "puffer", windbreaker: "windbreaker", hat: "hat" }[v.split(/[ ,]/)[0].toLowerCase()]].filter(Boolean);
-
-const tipArt = (s) =>
-  /umbrella/.test(s) ? "umbrella" : /Rain jacket/.test(s) ? "raincoat" : /Sunglasses/.test(s) ? "sunglasses" : "windbreaker";
 
 // Headings and tips start with an emoji in the shared outfit logic; this widget draws its own art instead
 const plain = (s) => s.replace(/^[^A-Za-z]+/, "");
@@ -271,6 +276,76 @@ const advise = (data, hour = new Date().getHours()) => {
   return { now, later, tips };
 };
 
+// ───────────── The card: what fits on one wide line ─────────────
+const LABELS = { tee: "Tee", longsleeve: "Long sleeve", hoodie: "Hoodie", quarterzip: "Quarter zip", flannel: "Flannel",
+  puffer: "Puffer", windbreaker: "Windbreaker", shorts: "Shorts", hat: "Hat", sunscreen: "Sunscreen" };
+// Where the peg grabs each drawing: its top edge on the 100×100 grid
+const TOP = { tee: 21, longsleeve: 21, hoodie: 5, quarterzip: 8, flannel: 26, puffer: 10, windbreaker: 10, shorts: 18, hat: 10, sunscreen: 8 };
+
+const first = (v) => v.split(/, | or | & /)[0].toLowerCase();
+const and = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} & ${a[a.length - 1]}`);
+
+// "By afternoon: take off hoodie & puffer", or null when nothing you're shown needs to change
+const changes = (now, later) => {
+  const wearing = first(now.outfit.mid || "");
+  const verbs = { "take off": [], "swap to": [], add: [] };
+  later.lines.forEach(([verb, what]) => {
+    if (verb !== "Swap") verbs[verb.toLowerCase()].push(first(what));
+    else {
+      const to = what.split(" → ")[1];
+      if (!to.split(/, or | or |, /).includes(wearing)) verbs["swap to"].push(first(to));
+    }
+  });
+  const parts = Object.keys(verbs).filter((v) => verbs[v].length).map((v) => `${v} ${and(verbs[v])}`);
+  return parts.length ? `By ${now.next}: ${parts.join(", ")}` : null;
+};
+
+// Everything the card shows, worked out from the forecast
+const summarize = (data, hour) => {
+  const { now, later, tips } = advise(data, hour);
+  const o = now.outfit;
+  const w = WINDOWS.findIndex((x) => x.name === now.name);
+  const next = WINDOWS[w + 1] && stats(data.hourly, WINDOWS[w + 1]);
+  const has = (re) => tips.some((t) => re.test(t));
+  const items = SLOTS.filter(([k]) => o[k]).flatMap(([k]) =>
+    clothes(o[k]).map((name) => ({ name, optional: o[k].includes("(optional)") })));
+  if (has(/sunscreen/)) items.push({ name: "sunscreen" }); // on the line, so no other note can hide it
+  const change = later && changes(now, later);
+  return {
+    title: plain(o.t),
+    temp: Math.round(data.current.temperature_2m),
+    sky: sky(data.current.weather_code),
+    uv: Math.round(data.daily.uv_index_max[0]),
+    items,
+    note: has(/umbrella/) ? "Bring an umbrella!" : has(/Windy/) ? "Windy out!" :
+      later ? `${next.avg > now.avg ? "Warms up to" : "Cools to"} ${Math.round(next.avg)}°!` :
+      has(/sunscreen/) ? "Wear sunscreen!" : `Feels ${Math.round(data.current.apparent_temperature)}°`,
+    foot: change || (next ? `Feels ${Math.round(next.avg)}° by ${now.next}` : ""),
+    change: !!change,
+    progress: Math.min(100, Math.max(4, ((hour - 7) / 17) * 100)), // 7am to midnight
+  };
+};
+
+// Clothesline from x=178 to x=374, sagging 10px. Wider labels get more of the line.
+const LINE = { x0: 178, x1: 374, y: 24, sag: 10 };
+const hang = (items) => {
+  const { x0, x1, y, sag } = LINE;
+  const n = items.length;
+  const share = ({ name }) => n < 4 ? 1 : name === "sunscreen" ? 0.7 : name === "windbreaker" ? 1.45 :
+    name === "tee" && items.some((i) => i.name === "windbreaker") ? 0.8 : 1;
+  const step = (x1 - x0 - 8) / items.reduce((a, i) => a + share(i), 0);
+  const full = n > 4 ? 46 : n > 3 ? 52 : n === 3 ? 64 : 80;
+  let used = 0;
+  return items.map((it, i) => {
+    const x = x0 + 4 + step * (used + share(it) / 2);
+    used += share(it);
+    const t = (x - x0) / (x1 - x0);
+    const size = it.name === "sunscreen" ? full * 0.58 : full;
+    return { ...it, x, y: y + 4 * t * (1 - t) * sag, size, tilt: [-4, 3, -2, 4, -3][i % 5],
+      grab: ((TOP[it.name] + 3) * size) / 106, label: it.name === "sunscreen" && n > 3 ? "SPF" : LABELS[it.name] };
+  });
+};
+
 // ───────────── Simulation / test mode ─────────────
 const SKY = [["Sunny", 0], ["Partly cloudy", 2], ["Cloudy", 3], ["Fog", 45], ["Drizzle", 53], ["Rain", 63], ["Snow", 73], ["Storm", 95]];
 const SIM_HOURS = { Morning: 8, Afternoon: 14, Evening: 20 };
@@ -368,63 +443,61 @@ const Options = ({ sim, dispatch }) => (
   </div>
 );
 
-export const render = ({ output, error, menu, sim }, dispatch) => {
-  const gear = <div className="gear" onClick={() => dispatch({ type: "MENU" })}>{menu ? "✕" : "⚙\uFE0E"}</div>;
-  const panel = menu && <Options sim={sim} dispatch={dispatch} />;
+const Card = ({ data, hour }) => {
+  const s = summarize(data, hour);
+  const { x0, x1, y, sag } = LINE;
+  const tall = s.foot.length > 40 ? " tall" : ""; // big outfit changes need two lines
+  return [
+    <svg key="line" className="line" width="388" height="184" aria-hidden="true">
+      <path d={`M${x0} ${y}Q${(x0 + x1) / 2} ${y + 2 * sag} ${x1} ${y}`} fill="none" stroke={BROWN} strokeWidth="1.8" strokeLinecap="round" />
+    </svg>,
+    <div key="main" className="main">
+      <div className="title">{s.title}</div>
+      <div className="now">
+        <div className="temp">{s.temp}°</div>
+        {s.sky === "sun" ? <div className="bigsun"><Art name="sun" size={51} /></div> : <Art name={s.sky} size={40} />}
+      </div>
+      <div className="note">{s.note}</div>
+    </div>,
+    ...hang(s.items).flatMap((it) => [
+      <div key={it.name} style={{ left: it.x - it.size / 2, top: it.y - 3 - it.grab, transform: `rotate(${it.tilt}deg)`, transformOrigin: `50% ${it.grab}px` }}>
+        <Art name={it.name} size={it.size} optional={it.optional} />
+      </div>,
+      <div key={`${it.name}-peg`} className="peg" style={{ left: it.x - 3, top: it.y - 8 }} />,
+      <div key={`${it.name}-label`} className="label" style={{ left: it.x - 40 }}>{it.label}</div>,
+    ]),
+    <div key="day" className={`day${tall}`}>
+      <svg width="26" height="26" viewBox="0 0 100 100" stroke={BROWN} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M28 70A22 22 0 0 1 72 70Z" fill="#E3B262" />
+        <path d="M8 70L92 70M50 24L50 34M19 39L26 46M81 39L74 46" fill="none" />
+      </svg>
+      <div className="bar"><div style={{ width: `${s.progress}%` }} /></div>
+      <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M62 12A40 40 0 1 0 88 66A33 33 0 0 1 62 12Z" fill="#E3B262" stroke={BROWN} strokeWidth="6" strokeLinejoin="round" />
+      </svg>
+    </div>,
+    <div key="foot" className={`foot${tall}`}>
+      <span className={s.uv >= 3 ? "strong" : ""}>UV {s.uv}</span>
+      <span className={s.change ? "strong" : ""}>{s.foot}</span>
+    </div>,
+  ];
+};
 
-  let data;
-  let hour;
-  if (sim.on) {
-    data = buildSim(sim);
-    hour = SIM_HOURS[sim.time];
-  } else {
-    try { data = JSON.parse(output); } catch (e) { data = null; }
-  }
-  if (!sim.on && (error || !data || !data.daily)) {
-    return <div><Frame />{gear}<div className="city">Charlottesville</div><div className="item">Couldn't load weather.</div>{panel}</div>;
-  }
-  const { current: c, daily: d } = data;
-  const t = sim.on ? "Simulated" : `Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+export const render = ({ output, error, menu, sim }, dispatch) => {
+  let data = null;
+  if (sim.on) data = buildSim(sim);
+  else if (!error) { try { data = JSON.parse(output); } catch (e) {} }
+  const ok = data && data.daily && data.hourly;
   return (
     <div>
       <Frame />
-      {gear}
-      {sim.on && <div className="simpill">Simulated · {sim.time}</div>}
-      <div className="city">Charlottesville · UVA</div>
-      <div className="now">
-        <div className="temp">{Math.round(c.temperature_2m)}°</div>
-        <Art name={sky(c.weather_code)} size={72} />
+      <div className="card">
+        {ok ? <Card data={data} hour={sim.on ? SIM_HOURS[sim.time] : new Date().getHours()} />
+          : <div className="error">Couldn't load weather.</div>}
+        {sim.on && <div className="simpill">Simulated</div>}
+        <div className={menu || sim.on ? "gear on" : "gear"} onClick={() => dispatch({ type: "MENU" })}>{menu ? "✕" : "⚙\uFE0E"}</div>
       </div>
-      <div className="hl">
-        H {Math.round(d.temperature_2m_max[0])}° · L {Math.round(d.temperature_2m_min[0])}° · feels {Math.round(c.apparent_temperature)}° · UV {Math.round(d.uv_index_max[0])}
-      </div>
-      {(() => {
-        const { now, later, tips } = advise(data, hour);
-        const o = now.outfit;
-        const slots = SLOTS.filter(([k]) => o[k]);
-        const art = slots.flatMap(([k]) => clothes(o[k]).map((name) => ({ name, optional: o[k].includes("(optional)") })));
-        return (
-          <div>
-            <div className="title">{plain(o.t)}</div>
-            <div className="clothes">
-              {art.map((a) => <Art key={a.name} {...a} size={art.length > 3 ? 60 : 76} />)}
-            </div>
-            {slots.map(([k, label]) => (
-              // With no outer layer, the mid layer IS the outer layer
-              <div className="slot" key={k}><b>{k === "mid" && !o.outer ? "Outer" : label}</b><span>{o[k]}</span></div>
-            ))}
-            {later && (
-              <div className="later">
-                <b>{plain(later.head)}</b>
-                {later.lines.map(([k, v], j) => <div key={j}>{k}: {v}</div>)}
-              </div>
-            )}
-            {tips.map((s, i) => <div className="tip" key={i}><Art name={tipArt(s)} size={30} /><span>{plain(s)}</span></div>)}
-          </div>
-        );
-      })()}
-      <div className="foot">{t}</div>
-      {panel}
+      {menu && <Options sim={sim} dispatch={dispatch} />}
     </div>
   );
 };
