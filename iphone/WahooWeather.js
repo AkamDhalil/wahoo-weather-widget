@@ -1,4 +1,4 @@
-// Wahoo Weather — what to wear today in Charlottesville (UVA).
+// Wahoo Weather — what to wear today, wherever you are (Charlottesville if your location is off).
 // Scriptable script for a SMALL, MEDIUM or LARGE iPhone home-screen widget. Data: Open-Meteo (no key).
 //
 // SETUP
@@ -8,6 +8,11 @@
 //   3. Open Scriptable on the phone, tap WahooWeather to preview (and to try the simulator).
 //   4. Home screen: long-press › + › Scriptable › any size › Add. Long-press the widget ›
 //      Edit Widget › Script: WahooWeather.
+//
+// LOCATION
+//   Uses your current location, rounded to about half a mile, to ask Open-Meteo for the forecast.
+//   Run the script once in the app and allow location. If it's off, the widget uses the last place
+//   it knew, then Charlottesville. To always use Charlottesville, set USE_MY_LOCATION to false.
 //
 // CUSTOM ART (all optional — anything missing uses the built-in drawings)
 //   Needs iCloud. Make a folder iCloud Drive › Scriptable › WahooArt and drop square, transparent PNGs in it:
@@ -22,13 +27,16 @@ const SOFT = "#7A5A45"; // quieter text
 const GOLD = "#E3B262"; // pegs, sunrise and moon
 
 // ───────────── Data ─────────────
-const URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=38.0293&longitude=-78.4767" +
+const USE_MY_LOCATION = true;
+const CHARLOTTESVILLE = { latitude: 38.0293, longitude: -78.4767 };
+
+const forecastURL = ({ latitude, longitude }) =>
+  `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
   "&current=temperature_2m,apparent_temperature,weather_code" +
   "&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min," +
   "precipitation_probability_max,uv_index_max,wind_speed_10m_max,weather_code" +
   "&hourly=apparent_temperature,precipitation_probability,wind_speed_10m" +
-  "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York&forecast_days=1";
+  "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1";
 
 // ───────────── Outfit logic (same as the desktop widget) ─────────────
 // Layer model — each item belongs to exactly ONE slot; mid layers are never stacked.
@@ -318,9 +326,38 @@ const customArt = async (name) => {
   return fm.readImage(p);
 };
 
+const PLACE = fm.joinPath(root, "WahooWeather-place.json");
+
+// Where you are now, else the last place we knew, else Charlottesville
+const findPlace = async () => {
+  if (!USE_MY_LOCATION) return CHARLOTTESVILLE;
+  let timer;
+  try {
+    Location.setAccuracyToKilometer();
+    // In a widget, don't let a slow location fix hold up the weather. In the app, wait for the permission prompt.
+    const tooSlow = new Promise((_, no) => { timer = Timer.schedule(config.runsInWidget ? 8000 : 30000, false, () => no(new Error("no location"))); });
+    const here = await Promise.race([Location.current(), tooSlow]);
+    const round = (n) => Math.round(n * 100) / 100;
+    const place = { latitude: round(here.latitude), longitude: round(here.longitude) };
+    if (!Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) throw new Error("no location");
+    fm.writeString(PLACE, JSON.stringify(place));
+    return place;
+  } catch (e) {
+    try {
+      if (!fm.fileExists(PLACE)) return CHARLOTTESVILLE;
+      if (!fm.isFileDownloaded(PLACE)) await fm.downloadFileFromiCloud(PLACE);
+      return JSON.parse(fm.readString(PLACE));
+    } catch (e2) {
+      return CHARLOTTESVILLE;
+    }
+  } finally {
+    if (timer) timer.invalidate();
+  }
+};
+
 const loadLive = async () => {
   try {
-    const req = new Request(URL);
+    const req = new Request(forecastURL(await findPlace()));
     req.timeoutInterval = 15;
     const data = await req.loadJSON();
     if (!data.hourly) throw new Error("bad response");

@@ -23,6 +23,8 @@ Tells you what to wear today in Charlottesville, VA (UVA). Uses live forecasts f
 
 Small keeps the temperature, sky, clothes and one note. Large adds bigger clothes, the day's high and low, every choice for each layer, and the rain jacket tip.
 
+**Location:** the iPhone widget uses your current location, rounded to about half a mile, which is sent to Open-Meteo to get the forecast. If location is off it uses the last place it knew, then Charlottesville. Set `USE_MY_LOCATION` to `false` to always use Charlottesville. The desktop widget is always Charlottesville.
+
 **Custom art:** put PNGs in iCloud Drive › Scriptable › `WahooArt/`. The file names it looks for are listed at the top of the script:
 - sky icons such as `sun.png` and `rain.png`
 - clothing such as `hoodie.png` and `puffer.png`
