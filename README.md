@@ -19,7 +19,9 @@ Tells you what to wear today in Charlottesville, VA (UVA). Uses live forecasts f
 1. Install [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) (free) and open it once.
 2. Put `iphone/WahooWeather.js` in iCloud Drive › Scriptable. Without iCloud, tap **+** in Scriptable, paste the script in and name it WahooWeather.
 3. In Scriptable, tap **WahooWeather** to preview it with live weather or a simulated preset.
-4. Home screen: long-press › **+** › Scriptable › Medium. Then Edit Widget › Script: WahooWeather.
+4. Home screen: long-press › **+** › Scriptable › Medium or Large. Then Edit Widget › Script: WahooWeather.
+
+Large adds bigger clothes, the day's high and low, every choice for each layer, and the rain jacket tip.
 
 **Custom art:** put PNGs in iCloud Drive › Scriptable › `WahooArt/`. The file names it looks for are listed at the top of the script:
 - sky icons such as `sun.png` and `rain.png`

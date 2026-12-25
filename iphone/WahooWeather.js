@@ -1,12 +1,12 @@
 // Wahoo Weather — what to wear today in Charlottesville (UVA).
-// Scriptable script for a MEDIUM iPhone home-screen widget. Data: Open-Meteo (no key).
+// Scriptable script for a MEDIUM or LARGE iPhone home-screen widget. Data: Open-Meteo (no key).
 //
 // SETUP
 //   1. Install "Scriptable" (free) from the App Store.
 //   2. Put this file in iCloud Drive › Scriptable (on a Mac: Finder › iCloud Drive › Scriptable).
 //      No iCloud? Tap + in Scriptable, paste all of this in, and name it WahooWeather.
 //   3. Open Scriptable on the phone, tap WahooWeather to preview (and to try the simulator).
-//   4. Home screen: long-press › + › Scriptable › Medium › Add. Long-press the widget ›
+//   4. Home screen: long-press › + › Scriptable › Medium or Large › Add. Long-press the widget ›
 //      Edit Widget › Script: WahooWeather.
 //
 // CUSTOM ART (all optional — anything missing uses the built-in drawings)
@@ -187,14 +187,14 @@ const summarize = (data, hour) => {
 };
 
 // Clothesline from x=178 to x=374, sagging 10px. Wider labels get more of the line.
-const LINE = { x0: 178, x1: 374, y: 24, sag: 10 };
-const hang = (items) => {
-  const { x0, x1, y, sag } = LINE;
+const LINE = { x0: 178, x1: 374, y: 24, sag: 10, sizes: [80, 80, 64, 52, 46] };
+const BIG_LINE = { x0: 22, x1: 366, y: 166, sag: 13, sizes: [104, 104, 98, 82, 70] };
+const hang = (items, { x0, x1, y, sag, sizes } = LINE) => {
   const n = items.length;
   const share = ({ name }) => n < 4 ? 1 : name === "sunscreen" ? 0.7 : name === "windbreaker" ? 1.45 :
     name === "tee" && items.some((i) => i.name === "windbreaker") ? 0.8 : 1;
   const step = (x1 - x0 - 8) / items.reduce((a, i) => a + share(i), 0);
-  const full = n > 4 ? 46 : n > 3 ? 52 : n === 3 ? 64 : 80;
+  const full = sizes[n - 1];
   let used = 0;
   return items.map((it, i) => {
     const x = x0 + 4 + step * (used + share(it) / 2);
@@ -405,11 +405,10 @@ const dash = ({ pts, closed }, on, off) => {
   return out;
 };
 
-const CARD = new Size(388, 184);
-
-const drawCard = async (s, simulated) => {
+// Everything both card sizes draw with
+const makePen = (width, height) => {
   const g = new DrawContext();
-  g.size = CARD;
+  g.size = new Size(width, height);
   g.opaque = false;
   g.respectScreenScale = true;
 
@@ -422,12 +421,12 @@ const drawCard = async (s, simulated) => {
     return path;
   };
   const fill = (lines, color) => { g.addPath(trace(lines)); g.setFillColor(new Color(color)); g.fillPath(); };
-  const stroke = (lines, width, color = BROWN) => {
-    g.addPath(trace(lines)); g.setStrokeColor(new Color(color)); g.setLineWidth(width); g.strokePath();
+  const stroke = (lines, w, color = BROWN) => {
+    g.addPath(trace(lines)); g.setStrokeColor(new Color(color)); g.setLineWidth(w); g.strokePath();
     // Round off the ends, like a marker
     g.setFillColor(new Color(color));
     for (const { pts, closed } of lines) {
-      if (!closed) for (const [x, y] of [pts[0], pts[pts.length - 1]]) g.fillEllipse(new Rect(x - width / 2, y - width / 2, width, width));
+      if (!closed) for (const [x, y] of [pts[0], pts[pts.length - 1]]) g.fillEllipse(new Rect(x - w / 2, y - w / 2, w, w));
     }
   };
   // SVG path on a 100×100 grid → card position, with an optional hand wobble and tilt
@@ -453,79 +452,121 @@ const drawCard = async (s, simulated) => {
     stroke(optional ? outline.flatMap((l) => dash(l, (6 * at.size) / 106, (9 * at.size) / 106)) : outline, pen);
     if (lines) stroke(place(lines, { ...at, wobble: 0.7 }), pen);
   };
-  const text = (str, x, y, width, size, { weight = "semibold", color = BROWN, align = "Left", lines = 1 } = {}) => {
+  const text = (str, x, y, w, size, { weight = "semibold", color = BROWN, align = "Left", lines = 1 } = {}) => {
     g.setFont(Font[`${weight}RoundedSystemFont`](size));
     g.setTextColor(new Color(color));
     g[`setTextAligned${align}`]();
-    g.drawTextInRect(str, new Rect(x, y, width, size * 1.3 * lines));
+    g.drawTextInRect(str, new Rect(x, y, w, size * 1.3 * lines));
   };
 
   // Cream card with one brown border that gets thicker and thinner, like a pen stroke
-  const edge = (...a) => flatten(wobblyRect(CARD.width, CARD.height, ...a));
+  const edge = (...a) => flatten(wobblyRect(width, height, ...a));
   const [thick, thin] = [edge(4, 26, 0.4, 0.8), edge(5, 24, 2.6, 1.1)];
   fill(thick, BROWN); fill(thin, BROWN); stroke(thick, 3); stroke(thin, 1.3);
   fill(edge(7.6, 22, 1.4, 0.7), CREAM);
 
+  const clothesline = async (items, line, labelSize) => {
+    const { x0, x1, y, sag } = line;
+    stroke(flatten(`M${x0} ${y}Q${(x0 + x1) / 2} ${y + 2 * sag} ${x1} ${y}`), 1.8);
+    for (const it of hang(items, line)) {
+      await picture(it.name, { x: it.x - it.size / 2, y: it.y - 3 - it.grab, size: it.size, tilt: it.tilt, grab: it.grab }, it.optional);
+      const peg = new Path();
+      peg.addRoundedRect(new Rect(it.x - 2.4, it.y - 7.4, 4.8, 12.8), 1.5, 1.5);
+      g.addPath(peg); g.setFillColor(new Color(GOLD)); g.fillPath();
+      g.addPath(peg); g.setStrokeColor(new Color(BROWN)); g.setLineWidth(1.3); g.strokePath();
+      text(it.label, it.x - 48, it.labelY - 1, 96, labelSize, { color: SOFT, align: "Center" });
+    }
+  };
+
+  // Sunrise → moon, filling up from 7am to midnight, with UV and what's next underneath.
+  // Big outfit changes get two lines.
+  const dayBar = (s, y) => {
+    const tall = s.foot.length > 40;
+    const top = tall ? y - 8 : y;
+    const small = (path, size, x, color) => {
+      const l = place(path, { x, y: top + 13 - size / 2, size: size * 1.06 });
+      if (color) fill(l, color);
+      stroke(l, (6 * size) / 100);
+    };
+    small("M28 70A22 22 0 0 1 72 70Z", 26, 22, GOLD);
+    small("M8 70L92 70M50 24L50 34M19 39L26 46M81 39L74 46", 26, 22);
+    small("M62 12A40 40 0 1 0 88 66A33 33 0 0 1 62 12Z", 22, 344, GOLD);
+    const bar = (x, w, h) => { const b = new Path(); b.addRoundedRect(new Rect(x, top + 13 - h / 2, w, h), h / 2, h / 2); g.addPath(b); };
+    bar(55.75, 280.5, 7.5); g.setStrokeColor(new Color(BROWN)); g.setLineWidth(1.5); g.strokePath();
+    bar(55.75, Math.max(7.5, 280.5 * (s.progress / 100)), 7.5); g.setFillColor(new Color(BROWN)); g.fillPath();
+
+    text(`UV ${s.uv}`, 56, top + (tall ? 24 : 23), 60, 12, s.uv >= 3 ? { weight: "bold" } : { color: SOFT });
+    const style = { align: "Right", ...(s.change ? { weight: "bold" } : { color: SOFT }) };
+    if (tall) {
+      // Break at the space nearest the middle
+      const mid = s.foot.length / 2;
+      const at = [...s.foot].reduce((best, c, i) => (c === " " && Math.abs(i - mid) < Math.abs(best - mid) ? i : best), 0);
+      text(s.foot.slice(0, at), 96, top + 24, 240, 11, style);
+      text(s.foot.slice(at + 1), 96, top + 36.5, 240, 11, style);
+    } else text(s.foot, 96, top + 23, 240, 12, style);
+  };
+
+  return { g, text, picture, clothesline, dayBar };
+};
+
+const drawMedium = async (s, simulated) => {
+  const { g, text, picture, clothesline, dayBar } = makePen(388, 184);
   if (!s) {
     text("Couldn't load the weather.", 24, 82, 340, 15);
     return g.getImage();
   }
-
-  // What it's like now
   text(s.title, 24, 21, 150, 15);
   const temp = `${s.temp}°`;
   text(temp, 24, 37, 130, 42, { weight: "heavy" });
   const tx = 24 + (temp.length - 1) * 25.5 + 16 + 12; // just past the temperature
   await picture(s.sky, s.sky === "sun" ? { x: tx - 5, y: 36, size: 51 } : { x: tx, y: 42, size: 40 });
   text(s.note, 24, 89, 152, 13);
-
-  // Clothesline
-  const { x0, x1, y, sag } = LINE;
-  stroke(flatten(`M${x0} ${y}Q${(x0 + x1) / 2} ${y + 2 * sag} ${x1} ${y}`), 1.8);
-  for (const it of hang(s.items)) {
-    await picture(it.name, { x: it.x - it.size / 2, y: it.y - 3 - it.grab, size: it.size, tilt: it.tilt, grab: it.grab }, it.optional);
-    const peg = new Path();
-    peg.addRoundedRect(new Rect(it.x - 2.4, it.y - 7.4, 4.8, 12.8), 1.5, 1.5);
-    g.addPath(peg); g.setFillColor(new Color(GOLD)); g.fillPath();
-    g.addPath(peg); g.setStrokeColor(new Color(BROWN)); g.setLineWidth(1.3); g.strokePath();
-    text(it.label, it.x - 40, it.labelY - 1, 80, 11, { color: SOFT, align: "Center" });
-  }
-
-  // Sunrise → moon, filling up from 7am to midnight. Big outfit changes need two lines underneath.
-  const tall = s.foot.length > 40;
-  const top = tall ? 121 : 129;
-  const small = (path, size, x, color) => {
-    const at = { x, y: top + 13 - size / 2, size: size * 1.06 };
-    const l = place(path, at);
-    if (color) fill(l, color);
-    stroke(l, (6 * size) / 100);
-  };
-  small("M28 70A22 22 0 0 1 72 70Z", 26, 22, GOLD);
-  small("M8 70L92 70M50 24L50 34M19 39L26 46M81 39L74 46", 26, 22);
-  small("M62 12A40 40 0 1 0 88 66A33 33 0 0 1 62 12Z", 22, 344, GOLD);
-  const bar = (x, w, h) => { const b = new Path(); b.addRoundedRect(new Rect(x, top + 13 - h / 2, w, h), h / 2, h / 2); g.addPath(b); };
-  bar(55.75, 280.5, 7.5); g.setStrokeColor(new Color(BROWN)); g.setLineWidth(1.5); g.strokePath();
-  bar(55.75, Math.max(7.5, 280.5 * (s.progress / 100)), 7.5); g.setFillColor(new Color(BROWN)); g.fillPath();
-
-  text(`UV ${s.uv}`, 56, tall ? 145 : 152, 60, 12, s.uv >= 3 ? { weight: "bold" } : { color: SOFT });
-  const style = { align: "Right", ...(s.change ? { weight: "bold" } : { color: SOFT }) };
-  if (tall) {
-    // Break at the space nearest the middle
-    const mid = s.foot.length / 2;
-    const at = [...s.foot].reduce((best, c, i) => (c === " " && Math.abs(i - mid) < Math.abs(best - mid) ? i : best), 0);
-    text(s.foot.slice(0, at), 96, 145, 240, 11, style);
-    text(s.foot.slice(at + 1), 96, 157.5, 240, 11, style);
-  } else text(s.foot, 96, 152, 240, 12, style);
-
+  await clothesline(s.items, LINE, 11);
+  dayBar(s, 129);
   if (simulated) text("Simulated", 24, 9.5, 100, 9, { color: SOFT });
   return g.getImage();
 };
 
-const makeWidget = async (live, hour, simulated) => {
+// Large has room for bigger clothes, the day's high and low, and every choice for each layer
+const drawLarge = async (s, simulated, data, hour) => {
+  const { g, text, picture, clothesline, dayBar } = makePen(388, 406);
+  if (!s) {
+    text("Couldn't load the weather.", 24, 190, 340, 17, { align: "Center" });
+    return g.getImage();
+  }
+  const { now, tips } = advise(data, hour);
+  const o = now.outfit;
+  text(s.title, 26, 24, 220, 19);
+  const temp = `${s.temp}°`;
+  text(temp, 26, 44, 190, 64, { weight: "heavy" });
+  const hx = 26 + (temp.length - 1) * 39 + 24 + 19;
+  text(`High ${Math.round(data.daily.temperature_2m_max[0])}°`, hx, 66, 90, 14, { color: SOFT });
+  text(`Low ${Math.round(data.daily.temperature_2m_min[0])}°`, hx, 85, 90, 14, { color: SOFT });
+  await picture(s.sky, s.sky === "sun" ? { x: 262, y: 22, size: 104 } : { x: 268, y: 30, size: 88 });
+  text(tips.some((t) => /Rain jacket/.test(t)) ? "Bring an umbrella & rain jacket!" : s.note, 26, 121, 330, 16);
+
+  await clothesline(s.items, BIG_LINE, 13);
+
+  // Every choice, layer by layer, centered between the clothes and the day bar
+  const rows = SLOTS.filter(([k]) => o[k]).map(([k, label]) => [k === "mid" && !o.outer ? "Outer" : label, o[k]]);
+  const from = Math.max(...hang(s.items, BIG_LINE).map((it) => it.labelY)) + 16;
+  const to = s.foot.length > 40 ? 336 : 344;
+  const start = from + (to - from - rows.length * 17) / 2;
+  rows.forEach(([label, what], i) => {
+    text(label, 26, start + i * 17, 50, 13, { weight: "bold" });
+    text(what, 76, start + i * 17, 290, 13);
+  });
+
+  dayBar(s, 347);
+  if (simulated) text("Simulated", 26, 11, 100, 9, { color: SOFT });
+  return g.getImage();
+};
+
+const makeWidget = async (live, hour, size, simulated) => {
   const w = new ListWidget();
   w.backgroundColor = new Color(CREAM);
   w.setPadding(0, 0, 0, 0);
-  const img = w.addImage(await drawCard(live && summarize(live.data, hour), simulated));
+  const img = w.addImage(await (size === "large" ? drawLarge : drawMedium)(live && summarize(live.data, hour), simulated, live && live.data, hour));
   img.applyFittingContentMode();
   img.centerAlignImage();
   return w;
@@ -534,19 +575,21 @@ const makeWidget = async (live, hour, simulated) => {
 // ───────────── Run ─────────────
 let widget;
 if (config.runsInWidget) {
-  widget = await makeWidget(await loadLive(), new Date().getHours());
+  widget = await makeWidget(await loadLive(), new Date().getHours(), config.widgetFamily);
   widget.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
   Script.setWidget(widget);
 } else {
-  // Inside the app: choose live weather or a simulated scenario to preview
-  const choice = await pick("Wahoo Weather", ["Live weather", ...Object.keys(PRESETS)]);
-  if (choice === "Live weather") widget = await makeWidget(await loadLive(), new Date().getHours());
+  // Inside the app: choose a size, then live weather or a simulated scenario to preview
+  const size = await pick("Widget size", ["Medium", "Large"]);
+  const choice = size && (await pick("Wahoo Weather", ["Live weather", ...Object.keys(PRESETS)]));
+  const large = size === "Large";
+  if (choice === "Live weather") widget = await makeWidget(await loadLive(), new Date().getHours(), large && "large");
   else if (choice) {
     const p = PRESETS[choice];
     const t = (await pick("Time of day", [`${p.time} (preset)`, "Morning", "Afternoon", "Evening"])) || `${p.time} (preset)`;
     const time = t.endsWith("(preset)") ? p.time : t;
-    widget = await makeWidget({ data: buildSim({ ...p, time }) }, SIM_HOURS[time], true);
+    widget = await makeWidget({ data: buildSim({ ...p, time }) }, SIM_HOURS[time], large && "large", true);
   }
-  if (widget) await widget.presentMedium();
+  if (widget) await (large ? widget.presentLarge() : widget.presentMedium());
 }
 Script.complete();
