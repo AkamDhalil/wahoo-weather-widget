@@ -23,7 +23,7 @@ It uses your Mac's location. macOS asks once; you can change it in System Settin
 3. In Scriptable, tap **WahooWeather** to preview it with live weather or a simulated preset.
 4. Home screen: long-press › **+** › Scriptable › Small, Medium or Large. Then Edit Widget › Script: WahooWeather.
 
-Small keeps the temperature, sky, clothes and one note. Large adds bigger clothes, the day's high and low, every choice for each layer, and the rain jacket tip.
+Small keeps the temperature, sky, labeled clothes and one note. Large adds bigger clothes, the day's high and low, every choice for each layer, and the rain jacket tip.
 
 **Location:** both widgets use your current location, rounded to about half a mile, which is sent to Open-Meteo to get the forecast. If location is off it uses the last place it knew, then Charlottesville. Set `USE_MY_LOCATION` to `false` to always use Charlottesville.
 

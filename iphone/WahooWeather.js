@@ -197,10 +197,12 @@ const summarize = (data, hour) => {
 // Clothesline from x=178 to x=374, sagging 10px. Wider labels get more of the line.
 const LINE = { x0: 178, x1: 374, y: 24, sag: 10, sizes: [80, 80, 64, 52, 46] };
 const BIG_LINE = { x0: 22, x1: 366, y: 166, sag: 13, sizes: [104, 104, 98, 82, 70] };
-const SMALL_LINE = { x0: 15, x1: 169, y: 80, sag: 8, sizes: [74, 70, 56, 44, 37], even: true }; // no labels to make room for
-const hang = (items, { x0, x1, y, sag, sizes, even } = LINE) => {
+// Small is tight, so each item gets room for its own name
+const SMALL_LINE = { x0: 13, x1: 171, y: 76, sag: 7, sizes: [68, 64, 53, 42, 35],
+  room: { tee: 0.85, longsleeve: 1.4, quarterzip: 1.3, windbreaker: 1.5, sunscreen: 0.6, hat: 0.85 } };
+const hang = (items, { x0, x1, y, sag, sizes, room } = LINE) => {
   const n = items.length;
-  const share = ({ name }) => n < 4 ? 1 : even ? (name === "sunscreen" ? 0.7 : 1) : name === "sunscreen" ? 0.7 : name === "windbreaker" ? 1.45 :
+  const share = ({ name }) => room ? (n < 3 ? 1 : room[name] || 1) : n < 4 ? 1 : name === "sunscreen" ? 0.7 : name === "windbreaker" ? 1.45 :
     name === "tee" && items.some((i) => i.name === "windbreaker") ? 0.8 : 1;
   const step = (x1 - x0 - 8) / items.reduce((a, i) => a + share(i), 0);
   const full = sizes[n - 1];
@@ -213,7 +215,7 @@ const hang = (items, { x0, x1, y, sag, sizes, even } = LINE) => {
     const lineY = y + 4 * t * (1 - t) * sag;
     const grab = ((TOP[it.name] + 3) * size) / 106;
     return { ...it, x, y: lineY, size, tilt: [-4, 3, -2, 4, -3][i % 5], grab,
-      labelY: lineY - 3 - grab + ((BOTTOM[it.name] + 3) * size) / 106 + 5, label: it.name === "sunscreen" && n > 3 ? "SPF" : LABELS[it.name] };
+      labelY: lineY - 3 - grab + ((BOTTOM[it.name] + 3) * size) / 106 + 5, label: it.name === "sunscreen" && (n > 3 || room) ? "SPF" : LABELS[it.name] };
   });
 };
 
@@ -557,8 +559,8 @@ const drawSmall = async (s, simulated) => {
   }
   text(`${s.temp}°`, 20, 14, 110, 40, { weight: "heavy" });
   await picture(s.sky, s.sky === "sun" ? { x: 116, y: 12, size: 52 } : { x: 121, y: 17, size: 42 });
-  await clothesline(s.items, SMALL_LINE);
-  text(s.note, 12, 146, 160, 13.5, { align: "Center" });
+  await clothesline(s.items, SMALL_LINE, s.items.length > 3 ? 9 : 10);
+  text(s.note, 12, 149, 160, 13.5, { align: "Center" });
   if (simulated) text("Simulated", 42, 163, 100, 8, { color: SOFT, align: "Center" });
   return g.getImage();
 };
