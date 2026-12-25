@@ -10,11 +10,9 @@ const URL =
 export const command = `curl -s --max-time 15 "${URL}"`;
 export const refreshFrequency = 30 * 60 * 1000; // every 30 min, so it is fresh each morning
 
-// Look: warm cream card, dark brown ink. BORDER is a hand-drawn frame, nine-sliced so the
-// corners keep their shape at any card height. Its fill is the card's background color.
+// Look: warm cream card, dark brown ink, hand-drawn frame (see Frame below)
 const CREAM = "#FEFAEF";
 const BROWN = "#4B2E1E";
-const BORDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cpath d='M43.6 7.9Q53.6 8.0 63.3 7.6Q73.0 7.3 82.5 6.9Q92.0 6.4 101.6 6.1Q111.2 5.9 120.9 6.0Q130.6 6.1 140.4 6.4Q150.2 6.6 160.0 6.8Q169.7 6.9 179.3 6.9Q188.8 6.9 198.3 6.9Q207.8 6.9 217.3 7.1Q226.8 7.3 236.6 7.6Q246.3 7.9 256.4 8.1Q266.4 8.2 270.1 8.4Q273.9 8.6 277.3 9.5Q280.7 10.3 283.4 12.1Q286.1 13.8 288.1 16.5Q290.0 19.2 291.2 22.5Q292.4 25.8 292.9 29.3Q293.4 32.7 293.5 42.4Q293.6 52.0 293.6 61.8Q293.7 71.5 293.5 81.5Q293.3 91.4 293.0 101.6Q292.6 111.7 292.3 121.8Q291.9 131.8 291.8 141.4Q291.7 151.0 291.9 160.4Q292.1 169.8 292.4 179.2Q292.7 188.6 292.9 198.3Q293.2 208.0 293.2 217.8Q293.3 227.7 293.3 237.4Q293.2 247.2 293.2 256.7Q293.2 266.3 292.9 269.6Q292.5 272.8 291.4 276.2Q290.3 279.5 288.4 282.6Q286.4 285.8 283.6 288.2Q280.8 290.6 277.3 291.9Q273.8 293.2 270.1 293.4Q266.3 293.5 256.4 293.3Q246.4 293.0 236.7 292.9Q227.0 292.9 217.5 292.9Q208.0 293.0 198.4 292.9Q188.8 292.8 179.1 292.6Q169.4 292.3 159.6 292.1Q149.8 291.9 140.0 292.0Q130.3 292.1 120.7 292.5Q111.2 292.9 101.7 293.3Q92.2 293.8 82.7 293.9Q73.2 294.0 63.4 293.8Q53.7 293.6 43.6 293.5Q33.6 293.3 29.9 292.8Q26.1 292.3 22.7 291.1Q19.3 289.9 16.6 287.7Q13.9 285.5 11.9 282.5Q10.0 279.5 8.8 276.0Q7.6 272.6 7.1 269.2Q6.6 265.8 6.5 256.4Q6.4 247.0 6.4 237.7Q6.3 228.3 6.5 218.8Q6.7 209.2 7.0 199.4Q7.4 189.5 7.7 179.7Q8.1 169.8 8.2 160.1Q8.3 150.4 8.1 140.8Q7.9 131.2 7.6 121.4Q7.3 111.6 7.1 101.5Q6.8 91.4 6.8 81.2Q6.7 71.0 6.7 61.1Q6.8 51.2 6.8 41.7Q6.8 32.2 7.1 29.2Q7.5 26.2 8.6 23.2Q9.7 20.3 11.6 17.6Q13.6 14.9 16.4 12.8Q19.2 10.7 22.7 9.5Q26.2 8.4 29.9 8.1Q33.7 7.9 43.6 7.9Z' fill='%23FEFAEF' stroke='%234B2E1E' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M41.8 7.0Q51.7 6.5 61.6 6.5Q71.5 6.4 81.2 6.8Q90.9 7.3 100.4 7.9Q109.9 8.5 119.4 8.8Q128.9 9.1 138.6 9.0Q148.4 9.0 158.5 8.7Q168.6 8.5 179.0 8.5Q189.3 8.4 199.6 8.6Q209.9 8.7 219.9 8.7Q229.9 8.7 239.6 8.3Q249.3 7.9 258.9 7.3Q268.5 6.7 271.6 6.9Q274.6 7.1 277.6 8.5Q280.6 10.0 283.2 12.5Q285.7 14.9 287.5 17.8Q289.3 20.6 290.1 23.5Q290.9 26.4 290.8 29.4Q290.7 32.4 290.5 42.3Q290.3 52.2 290.4 62.3Q290.5 72.4 290.9 82.3Q291.4 92.2 291.8 101.7Q292.2 111.1 292.4 120.3Q292.6 129.5 292.6 139.0Q292.6 148.4 292.5 158.3Q292.4 168.3 292.4 178.5Q292.5 188.8 292.7 198.9Q292.9 209.1 293.1 218.9Q293.3 228.8 293.2 238.6Q293.1 248.3 292.8 258.3Q292.4 268.4 291.4 271.9Q290.5 275.4 288.9 278.5Q287.3 281.6 285.4 283.8Q283.4 286.0 281.2 287.3Q279.0 288.6 276.4 289.3Q273.9 290.0 271.0 290.4Q268.0 290.7 258.2 291.0Q248.3 291.3 238.4 291.5Q228.5 291.7 218.8 291.7Q209.1 291.6 199.6 291.5Q190.1 291.5 180.6 291.7Q171.1 291.9 161.4 292.4Q151.6 292.9 141.5 293.3Q131.4 293.7 121.0 293.6Q110.7 293.5 100.4 292.9Q90.1 292.4 80.1 291.9Q70.1 291.4 60.4 291.2Q50.7 291.1 41.1 291.2Q31.5 291.4 28.4 291.1Q25.4 290.7 22.4 289.4Q19.4 288.1 16.8 286.0Q14.3 283.9 12.5 281.7Q10.7 279.4 9.9 277.0Q9.1 274.7 9.2 272.1Q9.3 269.5 9.5 259.7Q9.7 250.0 9.6 239.8Q9.5 229.5 9.1 219.2Q8.6 208.9 8.2 198.9Q7.8 188.9 7.6 179.2Q7.4 169.4 7.4 159.6Q7.4 149.7 7.5 139.6Q7.6 129.5 7.6 119.4Q7.5 109.3 7.3 99.5Q7.1 89.8 6.9 80.5Q6.7 71.2 6.8 62.0Q6.9 52.7 7.2 43.1Q7.6 33.5 8.6 30.2Q9.5 26.8 11.1 23.6Q12.7 20.3 14.6 17.7Q16.6 15.1 18.8 13.3Q21.0 11.4 23.6 10.2Q26.1 8.9 29.0 8.2Q32.0 7.4 41.8 7.0Z' fill='none' stroke='%234B2E1E' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E";
 
 export const className = `
   top: 24px;
@@ -22,8 +20,7 @@ export const className = `
   width: 300px;
   box-sizing: border-box;
   padding: 24px 22px 20px;
-  border: 0 solid transparent;
-  border-image: url("${BORDER}") 44 fill / 44px stretch;
+  isolation: isolate;
   color: ${BROWN};
   font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -38,6 +35,7 @@ export const className = `
   .later { background: #F3E6D0; border-radius: 14px; padding: 10px 12px; margin-top: 12px; font-size: 13px; line-height: 1.4; }
   .tip { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; margin-top: 10px; }
   .foot { font-size: 11px; color: #7A5A45; margin-top: 12px; }
+  .frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
   .art { display: block; flex: none; }
   .gear { position: absolute; top: 20px; right: 22px; font-size: 16px; line-height: 1; cursor: pointer; color: #7A5A45; }
   .gear:hover { color: ${BROWN}; }
@@ -50,6 +48,63 @@ export const className = `
   .row select { flex: 1; font: inherit; color: ${BROWN}; }
   .val { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
 `;
+
+// ───────────── Hand-drawn frame ─────────────
+// One closed, slightly wobbly rounded rectangle, traced for the card's exact size
+const wobblyRect = (w, h, inset, r, phase, amp) => {
+  const [x0, y0, x1, y1] = [inset, inset, w - inset, h - inset];
+  const pts = [];
+  const line = (ax, ay, bx, by) => {
+    const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / 18));
+    for (let i = 0; i < n; i++) pts.push([ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n]);
+  };
+  const corner = (cx, cy, from) => {
+    for (let i = 0; i < 6; i++) {
+      const t = ((from + 15 * i) * Math.PI) / 180;
+      pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+    }
+  };
+  line(x0 + r, y0, x1 - r, y0); corner(x1 - r, y0 + r, -90);
+  line(x1, y0 + r, x1, y1 - r); corner(x1 - r, y1 - r, 0);
+  line(x1 - r, y1, x0 + r, y1); corner(x0 + r, y1 - r, 90);
+  line(x0, y1 - r, x0, y0 + r); corner(x0 + r, y0 + r, 180);
+  const n = pts.length;
+  const slow = Math.round(n / 14), fast = Math.round(n / 6); // whole waves, so the ends meet
+  const q = pts.map(([x, y], i) => {
+    const t = (2 * Math.PI * i) / n;
+    return [
+      x + amp * (Math.sin(slow * t + phase) + 0.5 * Math.sin(fast * t + 2 * phase)),
+      y + amp * (Math.cos(slow * t + phase) + 0.5 * Math.sin(fast * t + phase)),
+    ];
+  });
+  const mid = (i) => {
+    const [a, b] = [q[i % n], q[(i + 1) % n]];
+    return `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
+  };
+  let d = `M${mid(0)}`;
+  for (let i = 1; i <= n; i++) d += `Q${q[i % n][0].toFixed(1)} ${q[i % n][1].toFixed(1)} ${mid(i)}`;
+  return `${d}Z`;
+};
+
+// Redraw whenever the card changes size (new outfit, menu opened)
+const traceFrame = (svg) => {
+  if (!svg) return;
+  const draw = () => {
+    const { width: w, height: h } = svg.getBoundingClientRect();
+    if (!w || !h) return;
+    svg.children[0].setAttribute("d", wobblyRect(w, h, 7, 26, 0.4, 0.8));
+    svg.children[1].setAttribute("d", wobblyRect(w, h, 8, 24, 2.6, 1.1));
+  };
+  draw();
+  new ResizeObserver(draw).observe(svg);
+};
+
+const Frame = () => (
+  <svg className="frame" ref={traceFrame} aria-hidden="true">
+    <path fill={CREAM} stroke={BROWN} strokeWidth="3" strokeLinejoin="round" />
+    <path fill="none" stroke={BROWN} strokeWidth="1.3" strokeLinejoin="round" />
+  </svg>
+);
 
 // ───────────── Drawings: [filled shapes, pen lines, fill color] on a 100×100 grid ─────────────
 const ART = {
@@ -321,12 +376,13 @@ export const render = ({ output, error, menu, sim }, dispatch) => {
     try { data = JSON.parse(output); } catch (e) { data = null; }
   }
   if (!sim.on && (error || !data || !data.daily)) {
-    return <div>{gear}<div className="city">Charlottesville</div><div className="item">Couldn't load weather.</div>{panel}</div>;
+    return <div><Frame />{gear}<div className="city">Charlottesville</div><div className="item">Couldn't load weather.</div>{panel}</div>;
   }
   const { current: c, daily: d } = data;
   const t = sim.on ? "Simulated" : `Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
   return (
     <div>
+      <Frame />
       {gear}
       {sim.on && <div className="simpill">Simulated · {sim.time}</div>}
       <div className="city">Charlottesville · UVA</div>
