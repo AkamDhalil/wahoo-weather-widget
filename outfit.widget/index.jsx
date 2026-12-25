@@ -1,13 +1,51 @@
-// Morning outfit advisor — Charlottesville, VA (UVA). Data: Open-Meteo (no key).
-const URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=38.0293&longitude=-78.4767" +
+// What to wear today, wherever this Mac is (Charlottesville if its location is off). Data: Open-Meteo (no key).
+const USE_MY_LOCATION = true; // false = always Charlottesville
+const CHARLOTTESVILLE = { latitude: 38.0293, longitude: -78.4767 };
+
+const forecastURL = ({ latitude, longitude }) =>
+  `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
   "&current=temperature_2m,apparent_temperature,weather_code" +
   "&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min," +
   "precipitation_probability_max,uv_index_max,wind_speed_10m_max,weather_code" +
   "&hourly=apparent_temperature,precipitation_probability,wind_speed_10m" +
-  "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York&forecast_days=1";
+  "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1";
 
-export const command = `curl -s --max-time 15 "${URL}"`;
+const within = (ms, promise) =>
+  Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("Timed out")), ms))]);
+
+// The last place we knew, else Charlottesville
+const PLACE_KEY = "outfitWidgetPlace";
+const lastPlace = () => {
+  try { return JSON.parse(localStorage.getItem(PLACE_KEY)) || CHARLOTTESVILLE; } catch (e) { return CHARLOTTESVILLE; }
+};
+
+// Where this Mac is now, rounded to about half a mile, which is plenty for weather
+const currentPlace = () => new Promise((yes, no) => {
+  if (!window.geolocation) return no(new Error("No location"));
+  window.geolocation.getCurrentPosition((found) => {
+    const { latitude, longitude } = (found && (found.position || found).coords) || {};
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return no(new Error("No location"));
+    const round = (n) => Math.round(n * 100) / 100;
+    const place = { latitude: round(latitude), longitude: round(longitude) };
+    localStorage.setItem(PLACE_KEY, JSON.stringify(place));
+    yes(place);
+  });
+});
+
+const forecast = async (place) => (await within(15000, fetch(forecastURL(place)))).text();
+
+export const command = async (dispatch) => {
+  if (!USE_MY_LOCATION) return forecast(CHARLOTTESVILLE);
+  // Übersicht never reports location errors, so no answer in 10 seconds means use the last place for now
+  const here = currentPlace();
+  try {
+    return await forecast(await within(10000, here));
+  } catch (e) {
+    // If the answer comes late (say, you just tapped Allow), switch to it as soon as it does
+    here.then(forecast).then((output) => dispatch({ type: "UB/COMMAND_RAN", output })).catch(() => {});
+    return forecast(lastPlace());
+  }
+};
 export const refreshFrequency = 30 * 60 * 1000; // every 30 min, so it is fresh each morning
 
 // Look: warm cream card, dark brown ink, hand-drawn frame (see Frame below)
@@ -389,7 +427,7 @@ const loadSim = () => {
 };
 const saveSim = (s) => { try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch (e) {} };
 
-export const initialState = { output: "", error: null, menu: false, sim: loadSim() };
+export const initialState = { output: null, error: null, menu: false, sim: loadSim() };
 
 export const updateState = (event, prev) => {
   switch (event.type) {
@@ -498,7 +536,7 @@ export const render = ({ output, error, menu, sim }, dispatch) => {
       <Frame />
       <div className="card">
         {ok ? <Card data={data} hour={sim.on ? SIM_HOURS[sim.time] : new Date().getHours()} />
-          : <div className="error">Couldn't load weather.</div>}
+          : <div className="error">{output === null && !error ? "Getting the weather…" : "Couldn't load weather."}</div>}
         {sim.on && <div className="simpill">Simulated</div>}
         <div className={menu || sim.on ? "gear on" : "gear"} onClick={() => dispatch({ type: "MENU" })}>{menu ? "✕" : "⚙\uFE0E"}</div>
       </div>

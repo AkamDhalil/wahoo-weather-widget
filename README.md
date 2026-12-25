@@ -14,6 +14,8 @@ Tells you what to wear today in Charlottesville, VA (UVA). Uses live forecasts f
 2. Copy `outfit.widget/` into `~/Library/Application Support/Übersicht/widgets/`.
 3. It shows in the top-left corner and refreshes every 30 minutes. Point at the card and click the gear under the moon for the simulator; this may need interaction turned on in Übersicht's preferences.
 
+It uses your Mac's location. macOS asks once; you can change it in System Settings › Privacy & Security › Location Services › Übersicht.
+
 ## iPhone widget (Scriptable)
 
 1. Install [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) (free) and open it once.
@@ -23,7 +25,7 @@ Tells you what to wear today in Charlottesville, VA (UVA). Uses live forecasts f
 
 Small keeps the temperature, sky, clothes and one note. Large adds bigger clothes, the day's high and low, every choice for each layer, and the rain jacket tip.
 
-**Location:** the iPhone widget uses your current location, rounded to about half a mile, which is sent to Open-Meteo to get the forecast. If location is off it uses the last place it knew, then Charlottesville. Set `USE_MY_LOCATION` to `false` to always use Charlottesville. The desktop widget is always Charlottesville.
+**Location:** both widgets use your current location, rounded to about half a mile, which is sent to Open-Meteo to get the forecast. If location is off it uses the last place it knew, then Charlottesville. Set `USE_MY_LOCATION` to `false` to always use Charlottesville.
 
 **Custom art:** put PNGs in iCloud Drive › Scriptable › `WahooArt/`. The file names it looks for are listed at the top of the script:
 - sky icons such as `sun.png` and `rain.png`
