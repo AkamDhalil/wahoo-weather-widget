@@ -92,15 +92,18 @@ const traceFrame = (svg) => {
   const draw = () => {
     const { width: w, height: h } = svg.getBoundingClientRect();
     if (!w || !h) return;
-    svg.children[0].setAttribute("d", wobblyRect(w, h, 7, 26, 0.4, 0.8));
-    svg.children[1].setAttribute("d", wobblyRect(w, h, 8, 24, 2.6, 1.1));
+    const thick = wobblyRect(w, h, 7, 26, 0.4, 0.8);
+    const thin = wobblyRect(w, h, 8, 24, 2.6, 1.1);
+    [thin, thick, thin].forEach((d, i) => svg.children[i].setAttribute("d", d));
   };
   draw();
   new ResizeObserver(draw).observe(svg);
 };
 
+// The first path only fills in cream, so the desktop never shows where the thin line strays outside the thick one
 const Frame = () => (
   <svg className="frame" ref={traceFrame} aria-hidden="true">
+    <path fill={CREAM} />
     <path fill={CREAM} stroke={BROWN} strokeWidth="3" strokeLinejoin="round" />
     <path fill="none" stroke={BROWN} strokeWidth="1.3" strokeLinejoin="round" />
   </svg>
