@@ -267,7 +267,7 @@ const advise = (data, hour = new Date().getHours()) => {
   if (wettest.rain >= 60) tips.push("🌧️ Rain jacket if you have one");
   const windy = scope.find((p) => p.wind > 20);
   if (windy) tips.push(`💨 Windy ${windy.name.toLowerCase()} (gusts ${Math.round(windy.wind)} mph) — windbreaker`);
-  if (wi < 2 && data.daily.uv_index_max[0] >= 6) tips.push("🕶️ Sunglasses & sunscreen");
+  if (wi < 2 && Math.round(data.daily.uv_index_max[0]) >= 3) tips.push("🕶️ Sunglasses & sunscreen");
   return { now, later, tips };
 };
 
