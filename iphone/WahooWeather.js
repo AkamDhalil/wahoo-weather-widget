@@ -4,12 +4,13 @@
 // SETUP
 //   1. Install "Scriptable" (free) from the App Store.
 //   2. Put this file in iCloud Drive › Scriptable (on a Mac: Finder › iCloud Drive › Scriptable).
+//      No iCloud? Tap + in Scriptable, paste all of this in, and name it WahooWeather.
 //   3. Open Scriptable on the phone, tap WahooWeather to preview (and to try the simulator).
 //   4. Home screen: long-press › + › Scriptable › Medium › Add. Long-press the widget ›
 //      Edit Widget › Script: WahooWeather.
 //
 // CUSTOM ART (all optional — anything missing uses the built-in drawings)
-//   Make a folder iCloud Drive › Scriptable › WahooArt and drop square, transparent PNGs in it:
+//   Needs iCloud. Make a folder iCloud Drive › Scriptable › WahooArt and drop square, transparent PNGs in it:
 //     Sky:    sun.png  partly.png  cloud.png  fog.png  rain.png  snow.png  storm.png
 //     Line:   tee.png  longsleeve.png  hoodie.png  quarterzip.png  flannel.png  puffer.png
 //             windbreaker.png  shorts.png  hat.png  sunscreen.png
@@ -302,7 +303,9 @@ const pick = async (title, options) => {
 };
 
 // ───────────── Files: cache + art ─────────────
-const fm = FileManager.iCloud();
+// Scriptable throws "iCloud is not supported" when iCloud is off, so only use it if this script lives there
+const inICloud = /Mobile Documents|iCloud/.test(module.filename || "");
+const fm = inICloud ? FileManager.iCloud() : FileManager.local();
 const root = fm.documentsDirectory();
 const CACHE = fm.joinPath(root, "WahooWeather-cache.json");
 const ART_FOLDER = fm.joinPath(root, "WahooArt");
